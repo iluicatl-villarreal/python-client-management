@@ -1,0 +1,14 @@
+
+# Base de datos local
+*.db
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+
+# Entornos virtuales
+.venv/
+venv/
+
+# Configuracion local de VS Code
+.vscode/
