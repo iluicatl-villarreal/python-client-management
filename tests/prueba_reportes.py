@@ -1,0 +1,3 @@
+from reportes import generar_reporte_clientes
+
+generar_reporte_clientes()
