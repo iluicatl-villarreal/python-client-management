@@ -15,10 +15,14 @@ class Cliente:
 
     def __init__(self, nombre, correo, telefono, ciudad):
 
-        self.nombre = nombre
-        self.correo = correo
-        self.telefono = telefono
-        self.ciudad = ciudad
+        self.nombre = nombre.strip()
+
+        self.correo = correo.strip().lower()
+
+        self.telefono = telefono.strip()
+
+        self.ciudad = ciudad.strip()
+        
 
     def mostrar_informacion(self):
 
