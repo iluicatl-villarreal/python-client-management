@@ -1,6 +1,8 @@
 import unittest
 import tempfile
 
+import sqlite3
+
 from pathlib import Path
 from unittest.mock import patch
 
@@ -59,29 +61,33 @@ class TestBaseDatos(unittest.TestCase):
 
         self.assertTrue(resultado)
 
-    def test_rechazar_correo_duplicado(self):
+    
+def test_rechazar_correo_duplicado(self):
 
-        cliente1 = Cliente(
-            "Juan Perez",
-            "juan@gmail.com",
-            "2281234567",
-            "Xalapa"
-        )
+    cliente1 = Cliente(
+        "Juan Perez",
+        "juan@gmail.com",
+        "2281234567",
+        "Xalapa"
+    )
 
-        cliente2 = Cliente(
-            "Juan Perez",
-            "juan@gmail.com",
-            "2281234568",
-            "Puebla"
-        )
+    cliente2 = Cliente(
+        "Juan Perez",
+        "juan@gmail.com",
+        "2281234568",
+        "Puebla"
+    )
 
-        resultado1 = insertar_cliente(cliente1)
+    resultado1 = insertar_cliente(cliente1)
 
-        resultado2 = insertar_cliente(cliente2)
+    self.assertTrue(resultado1)
 
-        self.assertTrue(resultado1)
+    with self.assertRaises(sqlite3.IntegrityError):
 
-        self.assertFalse(resultado2)
+        insertar_cliente(cliente2)
+
+
+       
 
     def test_buscar_cliente_por_correo(self):
 

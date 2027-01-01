@@ -1,22 +1,32 @@
+
 # ==========================================
 # SISTEMA DE GESTION DE CLIENTES
 # Proyecto 2 - Capacitacion Junior Python
 # ==========================================
 
-from cliente import Cliente
+
+# ==========================================
+# IMPORTACIONES
+# ==========================================
 
 import sqlite3
+
+from servicios import registrar_cliente as servicio_registrar_cliente
 
 from database import (
     crear_tabla,
     crear_indice_correo_unico,
-    insertar_cliente,
     obtener_clientes,
     buscar_cliente_por_id,
     buscar_cliente_por_correo,
     actualizar_ciudad_cliente,
     eliminar_cliente
 )
+
+
+# ==========================================
+# MOSTRAR INFORMACION DE UN CLIENTE
+# ==========================================
 
 def mostrar_informacion_cliente(cliente):
 
@@ -32,6 +42,10 @@ def mostrar_informacion_cliente(cliente):
 
     print("================================")
 
+
+# ==========================================
+# MOSTRAR MENU
+# ==========================================
 
 def mostrar_menu():
 
@@ -50,27 +64,11 @@ def mostrar_menu():
     print("===================================")
 
 
+# ==========================================
+# REGISTRAR CLIENTE
+# ==========================================
+
 def registrar_cliente():
-
-    print("\nREGISTRO DE CLIENTE")
-
-    nombre = input("Nombre: ")
-
-    correo = input("Correo: ")
-
-    telefono = input("Telefono: ")
-
-    ciudad = input("Ciudad: ")
-
-    cliente = Cliente(nombre, correo, telefono, ciudad)
-
-    if cliente.validar_cliente():
-
-        insertar_cliente(cliente)
-
-    else:
-
-        print("No se pudo registrar el cliente")
 
     print("\nREGISTRO DE CLIENTE")
 
@@ -80,19 +78,21 @@ def registrar_cliente():
 
     telefono = input("Telefono: ")
 
-    ciudad = input("Ciudad: ")
+    ciudad = input("Ciudad: ").strip()
 
-    cliente = Cliente(nombre, correo, telefono, ciudad)
+    resultado, mensaje = servicio_registrar_cliente(
+        nombre,
+        correo,
+        telefono,
+        ciudad
+    )
 
-    if cliente.validar_cliente():
-
-        insertar_cliente(cliente)
-
-    else:
-
-        print("No se pudo registrar el cliente")
+    print(mensaje)
 
 
+# ==========================================
+# MOSTRAR CLIENTES
+# ==========================================
 
 def mostrar_clientes():
 
@@ -110,29 +110,10 @@ def mostrar_clientes():
 
             mostrar_informacion_cliente(cliente)
 
-    print("\nLISTADO DE CLIENTES")
 
-    clientes = obtener_clientes()
-
-    if not clientes:
-
-        print("No existen clientes registrados")
-
-    else:
-
-        for cliente in clientes:
-
-            print("--------------------------------")
-
-            print(f"ID: {cliente[0]}")
-            print(f"Nombre: {cliente[1]}")
-            print(f"Correo: {cliente[2]}")
-            print(f"Telefono: {cliente[3]}")
-            print(f"Ciudad: {cliente[4]}")
-
-        print("--------------------------------")
-
-
+# ==========================================
+# BUSCAR CLIENTE POR ID
+# ==========================================
 
 def buscar_por_id():
 
@@ -159,32 +140,9 @@ def buscar_por_id():
         print("Error: debes ingresar un ID numerico")
 
 
-    print("\nBUSCAR CLIENTE POR ID")
-
-    try:
-
-        id_cliente = int(input("Ingresa el ID: "))
-
-        cliente = buscar_cliente_por_id(id_cliente)
-
-        if cliente:
-
-            print("\nCLIENTE ENCONTRADO")
-
-            print(f"ID: {cliente[0]}")
-            print(f"Nombre: {cliente[1]}")
-            print(f"Correo: {cliente[2]}")
-            print(f"Telefono: {cliente[3]}")
-            print(f"Ciudad: {cliente[4]}")
-
-        else:
-
-            print("Cliente no encontrado")
-
-    except ValueError:
-
-        print("Error: debes ingresar un ID numerico")
-
+# ==========================================
+# BUSCAR CLIENTE POR CORREO
+# ==========================================
 
 def buscar_por_correo():
 
@@ -204,27 +162,10 @@ def buscar_por_correo():
 
         print("Cliente no encontrado")
 
-    print("\nBUSCAR CLIENTE POR CORREO")
 
-    correo = input("Ingresa el correo: ").strip().lower()
-
-    cliente = buscar_cliente_por_correo(correo)
-
-    if cliente:
-
-        print("\nCLIENTE ENCONTRADO")
-
-        print(f"ID: {cliente[0]}")
-        print(f"Nombre: {cliente[1]}")
-        print(f"Correo: {cliente[2]}")
-        print(f"Telefono: {cliente[3]}")
-        print(f"Ciudad: {cliente[4]}")
-
-    else:
-
-        print("Cliente no encontrado")
-
-
+# ==========================================
+# ACTUALIZAR CIUDAD
+# ==========================================
 
 def actualizar_ciudad():
 
@@ -260,6 +201,10 @@ def actualizar_ciudad():
         print("Error: ID no valido")
 
 
+# ==========================================
+# ELIMINAR CLIENTE
+# ==========================================
+
 def eliminar_cliente_menu():
 
     print("\nELIMINAR CLIENTE")
@@ -293,6 +238,10 @@ def eliminar_cliente_menu():
         print("Error: ID no valido")
 
 
+# ==========================================
+# PROGRAMA PRINCIPAL
+# ==========================================
+
 def main():
 
     try:
@@ -301,11 +250,19 @@ def main():
 
         crear_indice_correo_unico()
 
-        while True:
+    except sqlite3.Error as error:
 
-            mostrar_menu()
+        print("Error al inicializar la base de datos:", error)
 
-            opcion = input("Selecciona una opcion: ").strip()
+        return
+
+    while True:
+
+        mostrar_menu()
+
+        opcion = input("Selecciona una opcion: ").strip()
+
+        try:
 
             if opcion == "1":
 
@@ -341,56 +298,16 @@ def main():
 
                 print("Opcion no valida")
 
-    except sqlite3.Error as error:
+        except sqlite3.Error as error:
 
-        print("Se produjo un error en la base de datos")
+            print("Se produjo un error en la base de datos")
 
-        print("Detalle:", error)
+            print("Detalle:", error)
 
-    crear_tabla()
 
-    crear_indice_correo_unico()
-
-    while True:
-
-        mostrar_menu()
-
-        opcion = input("Selecciona una opcion: ")
-
-        if opcion == "1":
-
-            registrar_cliente()
-
-        elif opcion == "2":
-
-            mostrar_clientes()
-
-        elif opcion == "3":
-
-            buscar_por_id()
-
-        elif opcion == "4":
-
-            buscar_por_correo()
-
-        elif opcion == "5":
-
-            actualizar_ciudad()
-
-        elif opcion == "6":
-
-            eliminar_cliente_menu()
-
-        elif opcion == "0":
-
-            print("Gracias por utilizar el sistema")
-
-            break
-
-        else:
-
-            print("Opcion no valida")
-
+# ==========================================
+# PUNTO DE ENTRADA
+# ==========================================
 
 if __name__ == "__main__":
 
